@@ -10,6 +10,7 @@ enum Route: Hashable {
     case deck(DeckSource)
     case around(AssetID)
     case apply
+    case scan
     case settings
 }
 

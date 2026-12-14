@@ -51,11 +51,11 @@ struct PermissionView: View {
     private var message: String {
         switch model.access {
         case .notDetermined:
-            "Photo Cleanup needs access to your library to find photos to keep and delete. Nothing leaves your phone."
+            "Library Cleaner Pro Max needs access to your library to find photos to keep and delete. Scans run on your phone. Photos may sync changes through iCloud."
         case .limited:
             "With limited access the app only sees some photos, so it cannot tell what is safe to delete. Choose \u{201C}Full Access\u{201D} in Settings."
         default:
-            "Turn on full photo access for Photo Cleanup in Settings."
+            "Turn on full photo access for Library Cleaner Pro Max in Settings."
         }
     }
 

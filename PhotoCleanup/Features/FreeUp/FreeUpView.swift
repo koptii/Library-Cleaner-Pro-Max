@@ -79,7 +79,7 @@ struct FreeUpView: View {
             }
             .assetPreview($preview, returningTo: proxy, choice: choice(for:))
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.black)
         .navigationTitle("Free up space")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

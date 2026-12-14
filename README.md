@@ -1,8 +1,22 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Photo Cleanup
+# Library Cleaner Pro Max
 
-Photo Cleanup is a free, open-source iPhone app that clears photo storage and keeps the photos that matter to you.
+An iPhone photo and video cleaner built on [Photo Cleanup](https://github.com/kankunnawat/photo-cleanup). The interface uses OLED black, Liquid Glass on iOS 26+ and translucent materials on iOS 18–25.
+
+## Scan library
+
+Open **Scan library**, choose a mode and start a scan. No results are preselected. Tap a thumbnail for a larger preview. Select unwanted items, queue them, then review the pending bar on the home screen before applying changes.
+
+- **Duplicates** compares SHA-256 digests of single-resource photos and videos with matching dimensions. Paired Live Photos and multi-resource edits are excluded. Identical file contents can have different album memberships, dates or captions.
+- **Similar** compares adjacent photo thumbnails within five minutes of a group’s first shot using Apple Vision. It can miss matches and group distinct moments.
+- **Low detail** flags low edge contrast. It cannot reliably distinguish blur from intentional softness.
+
+Only undecided, unprotected items are scanned. The scanner requests local resources only. Previewing a result can still fetch media from iCloud. Stop takes effect after the current item. At least one available item must remain in each match group when queuing. Always review the final selection, especially after changing albums or using other cleanup modes.
+
+The app requires **full Photos access** to check protections. Test with sample media on a simulator or spare device first.
+
+## Other tools
 
 - **Swipe review.** Pick a month and swipe through it. Swipe right to keep a photo and left to queue it for deletion. Pick Photos or Videos to review only that kind, and sort a deck biggest first. Tap Around this time, or pinch a card closed, to see every photo and video from 3 days either side of it, then add the ones you pick to an album, keep them or delete them at once. In that grid, tap Select, then drag across tiles to pick many.
 - **Free up space.** Delete everything older than a date you pick, except the photos you protect. Tap a photo to keep it. Pick Photos or Videos to delete only that kind, and sort the biggest first.
@@ -31,17 +45,11 @@ If iCloud Photos keeps only a small copy of a photo on the phone, iOS may downlo
 - **Delete in batches.** Delete a few thousand items at a time at most. In Free up space, start with an older cutoff and move it forward in steps.
 - **iCloud Photos deletes everywhere.** If iCloud Photos is on, a delete here also deletes the photo from iCloud and your other devices.
 
-## Install option A: sideload the app
+## Build an unsigned IPA
 
-1. Set up [AltStore](https://altstore.io) or [SideStore](https://sidestore.io) with your Apple ID, following the guide on their site.
-2. Download `PhotoCleanup.ipa` from the Releases page of this repository.
-3. Open the file in AltStore or SideStore to install it.
+On a Mac with Xcode 26+ and XcodeGen, run `scripts/build-ipa.sh` from the repository root. The output is `build/LibraryCleaner-unsigned.ipa`. It must be signed for your device. For personal development, running from Xcode is simpler.
 
-A free Apple ID signs the app for 7 days.
-Refresh it in AltStore or SideStore before then, or it stops opening.
-A free Apple ID allows 3 sideloaded apps at once, and AltStore or SideStore may use one of them.
-
-## Install option B: build from source
+## Run on your iPhone
 
 You need a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and a free Apple ID.
 
@@ -57,7 +65,9 @@ You need a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`b
    Your team ID is the Organizational Unit of your Apple Development certificate in Keychain Access.
    The app's bundle ID becomes `<prefix>.PhotoCleanup`.
    If someone else already uses that ID, the build fails with "bundle identifier not available"; pick another prefix.
-4. Connect the iPhone and turn on Developer Mode (Settings > Privacy & Security > Developer Mode).
+4. Run `xcodegen generate && open PhotoCleanup.xcodeproj`. In Xcode choose the PhotoCleanup scheme, your team and connected phone, then press Run. Alternatively, use the commands below.
+
+   Connect the iPhone and turn on Developer Mode (Settings > Privacy & Security > Developer Mode).
    Then build and install, using the iPhone name shown in Settings > General > About > Name:
 
    ```sh

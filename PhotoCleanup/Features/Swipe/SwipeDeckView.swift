@@ -51,7 +51,7 @@ struct SwipeDeckView: View {
             controls(hasCard: !open.isEmpty)
         }
         .padding()
-        .background(Color(.systemGroupedBackground))
+        .background(Color.black)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -218,7 +218,7 @@ struct SwipeDeckView: View {
                 .font(.system(size: size * 0.4, weight: .bold))
                 .foregroundStyle(tint)
                 .frame(width: size, height: size)
-                .background(Color(.secondarySystemGroupedBackground), in: Circle())
+                .glassPanel(radius: 80)
                 .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
         }
         .buttonStyle(.plain)

@@ -11,6 +11,19 @@ struct HomeView: View {
             VStack(spacing: 16) {
                 if model.hasLoaded {
                     LibrarySummaryCard()
+                    Button { router.path.append(.scan) } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "viewfinder").font(.title2)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Scan library").font(.headline)
+                                Text("Duplicates, similar shots and low detail").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption.bold())
+                        }.padding().glassPanel()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("home.scan")
                     if model.sources.keepAlbumMissing {
                         KeepAlbumMissingRow()
                     }
@@ -33,8 +46,8 @@ struct HomeView: View {
             }
             .padding()
         }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("Photo Cleanup")
+        .background(Color.black)
+        .navigationTitle("Library")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { router.path.append(.settings) } label: {
@@ -63,7 +76,7 @@ private struct ModeTile: View {
                 .font(.title2)
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
-                .background(mode.tint.gradient, in: RoundedRectangle(cornerRadius: 12))
+                .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
             Text(mode.title)
                 .font(.headline)
                 .foregroundStyle(.primary)
@@ -74,7 +87,7 @@ private struct ModeTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .glassPanel()
     }
 }
 
@@ -94,7 +107,7 @@ private struct KeepAlbumMissingRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .glassPanel()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("home.keepAlbumMissing")
     }
@@ -112,6 +125,6 @@ private struct FreedSoFarRow: View {
             Spacer()
         }
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .glassPanel()
     }
 }

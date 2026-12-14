@@ -69,7 +69,7 @@ struct BulkSelectView: View {
                 }
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.black)
         .navigationTitle(mode.title)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {

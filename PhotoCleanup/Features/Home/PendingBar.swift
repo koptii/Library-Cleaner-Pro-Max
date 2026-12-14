@@ -20,7 +20,7 @@ struct PendingBar: View {
             }
             .foregroundStyle(.white)
             .padding()
-            .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 16))
+            .glassPanel()
             .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
         }
         .buttonStyle(.plain)

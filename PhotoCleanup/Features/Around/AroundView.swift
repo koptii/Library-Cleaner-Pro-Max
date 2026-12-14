@@ -41,7 +41,7 @@ struct AroundView: View {
                                     .font(.headline)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.vertical, 8)
-                                    .background(Color(.systemGroupedBackground))
+                                    .background(Color.black)
                                     .accessibilityAddTraits(.isHeader)
                             }
                         }
@@ -59,7 +59,7 @@ struct AroundView: View {
                 .assetPreview($preview, returningTo: proxy, choice: choice(for:))
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.black)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

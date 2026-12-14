@@ -26,6 +26,7 @@ struct PhotoCleanupApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .preferredColorScheme(.dark)
         }
     }
 }

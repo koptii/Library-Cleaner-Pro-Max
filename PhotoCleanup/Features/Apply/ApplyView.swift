@@ -64,7 +64,7 @@ struct ApplyView: View {
             }
             .assetPreview($preview, returningTo: proxy, choice: choice(for:))
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.black)
         .navigationTitle("Review and apply")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isRunning)

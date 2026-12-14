@@ -52,6 +52,7 @@ struct RootView: View {
         case .deck(let source): SwipeDeckView(source: source)
         case .around(let id): AroundView(center: id)
         case .apply: ApplyView()
+        case .scan: ScanView()
         case .settings: SettingsView()
         }
     }
