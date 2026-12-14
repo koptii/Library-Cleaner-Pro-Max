@@ -10,6 +10,9 @@ nonisolated enum ScanMode: String, CaseIterable, Sendable {
     case exact = "Duplicates"
     case similar = "Similar"
     case soft = "Low detail"
+    case old = "Old screenshots"
+
+    var requiresKeeper: Bool { self == .exact || self == .similar }
 }
 
 nonisolated struct ScanResult: Sendable {

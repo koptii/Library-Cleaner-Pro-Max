@@ -14,6 +14,18 @@ struct MatchPolicyTests {
         #expect(!MatchPolicy.canQueue(b, group: [a,b,c], available: [a,c], selected: []))
     }
 
+    @Test func expiryExcludesUndatedRecentAndOrdinaryPhotos() {
+        let cutoff = Date(timeIntervalSince1970: 100)
+        let old = cutoff.addingTimeInterval(-1)
+        let items = [
+            AssetInfo(id: a, isScreenshot: true, creationDate: old),
+            AssetInfo(id: b, isScreenshot: true, creationDate: cutoff),
+            AssetInfo(id: c, isScreenshot: true, creationDate: nil),
+            AssetInfo(id: AssetID("ordinary"), creationDate: old)
+        ]
+        #expect(MatchPolicy.oldScreenshots(items, before: cutoff) == [a])
+    }
+
     @Test func prefilterSeparatesPhotosVideosAndDifferentDimensions() {
         let photos = [AssetInfo(id: a, creationDate: nil), AssetInfo(id: b, creationDate: nil)]
         let video = AssetInfo(id: c, kind: .video, creationDate: nil)

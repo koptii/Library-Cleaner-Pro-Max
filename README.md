@@ -4,12 +4,23 @@
 
 An iPhone photo and video cleaner built on [Photo Cleanup](https://github.com/kankunnawat/photo-cleanup). The interface uses OLED black, Liquid Glass on iOS 26+ and translucent materials on iOS 18–25.
 
+## First time in Xcode
+
+1. Open Xcode 26 or newer once. Finish setup and install iOS platform support and an iPhone simulator runtime if prompted.
+2. [Download this project](https://github.com/koptii/Library-Cleaner-Pro-Max/archive/refs/heads/main.zip), unzip it and double-click **LibraryCleaner.xcodeproj**. No Terminal or XcodeGen is needed for this version.
+3. In the top toolbar select **LibraryCleaner** and an iPhone simulator. Press **⌘R**. Drag some test photos onto the simulator and allow full Photos access there.
+4. For your own iPhone, sign in under **Xcode → Settings → Accounts**. Click the blue project icon, then **Targets → LibraryCleaner → Signing & Capabilities**. Keep automatic signing on and choose your team. If the identifier is unavailable, replace it with a unique one.
+5. Connect your iPhone by cable, trust the Mac and enable **Settings → Privacy & Security → Developer Mode** on the phone if prompted. Select the phone in the Xcode toolbar and press **⌘R**.
+
+The app-only project uses the same source folder as the developer project below. Keep the same bundle identifier between installs to retain local decisions. The developer build uses a different identifier by default.
+
 ## Scan library
 
 Open **Scan library**, choose a mode and start a scan. No results are preselected. Tap a thumbnail for a larger preview. Select unwanted items, queue them, then review the pending bar on the home screen before applying changes.
 
 - **Duplicates** compares SHA-256 digests of single-resource photos and videos with matching dimensions. Paired Live Photos and multi-resource edits are excluded. Identical file contents can have different album memberships, dates or captions.
 - **Similar** compares adjacent photo thumbnails within five minutes of a group’s first shot using Apple Vision. It can miss matches and group distinct moments.
+- **Old screenshots** offers a saved 30–365 day cutoff for manual review. Tap the storage summary below the cleanup modes for a dated history of completed deletions.
 - **Low detail** flags low edge contrast. It cannot reliably distinguish blur from intentional softness.
 
 Only undecided, unprotected items are scanned. The scanner requests local resources only. Previewing a result can still fetch media from iCloud. Stop takes effect after the current item. At least one available item must remain in each match group when queuing. Always review the final selection, especially after changing albums or using other cleanup modes.
@@ -49,7 +60,7 @@ If iCloud Photos keeps only a small copy of a photo on the phone, iOS may downlo
 
 On a Mac with Xcode 26+ and XcodeGen, run `scripts/build-ipa.sh` from the repository root. The output is `build/LibraryCleaner-unsigned.ipa`. It must be signed for your device. For personal development, running from Xcode is simpler.
 
-## Run on your iPhone
+## Developer setup with XcodeGen and test targets
 
 You need a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and a free Apple ID.
 

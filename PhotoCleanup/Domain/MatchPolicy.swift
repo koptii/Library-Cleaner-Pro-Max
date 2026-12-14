@@ -6,6 +6,13 @@ nonisolated enum MatchPolicy {
         group.contains { $0 != id && available.contains($0) && !selected.contains($0) }
     }
 
+    static func oldScreenshots(_ assets: [AssetInfo], before cutoff: Date) -> [AssetID] {
+        assets.compactMap { item in
+            guard item.isScreenshot, let date = item.creationDate, date < cutoff else { return nil }
+            return item.id
+        }
+    }
+
     static func candidates(_ assets: [AssetInfo]) -> [AssetInfo] {
         let media = assets.filter { $0.kind != .other }
         // Equal file contents imply equal dimensions. Only the digest confirms a match.

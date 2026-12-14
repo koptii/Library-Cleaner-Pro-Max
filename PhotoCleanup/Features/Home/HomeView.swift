@@ -16,7 +16,7 @@ struct HomeView: View {
                             Image(systemName: "viewfinder").font(.title2)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Scan library").font(.headline)
-                                Text("Duplicates, similar shots and low detail").font(.caption).foregroundStyle(.secondary)
+                                Text("Duplicates, similar shots, low detail and old screenshots").font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").font(.caption.bold())
@@ -115,9 +115,19 @@ private struct KeepAlbumMissingRow: View {
 
 private struct FreedSoFarRow: View {
     let log: CleanupLog
+    @State private var expanded = false
 
     var body: some View {
-        HStack {
+        DisclosureGroup(isExpanded: $expanded) {
+            ForEach(log.entries.indices.reversed(), id: \.self) { index in
+                let entry = log.entries[index]
+                HStack {
+                    Text(Formatting.day(entry.date))
+                    Spacer()
+                    Text("\(Formatting.items(entry.deletedCount)) · \(Formatting.bytes(entry.bytes))")
+                }.font(.caption).padding(.vertical, 4)
+            }
+        } label: {
             Image(systemName: "sparkles")
                 .foregroundStyle(.keepGreen)
             Text("Freed up to \(Formatting.bytes(log.totalBytes)) from \(Formatting.items(log.totalDeleted))")
