@@ -4,9 +4,9 @@
 
 Find duplicate photos, sort through screenshots and see which videos take up the most space on your iPhone. You choose what to keep and review every deletion.
 
-**[Download the Xcode project (.zip)](https://github.com/koptii/Library-Cleaner-Pro-Max/archive/refs/heads/main.zip)** · [Installation guide](#installation)
+**[Download the latest IPA](https://github.com/koptii/Library-Cleaner-Pro-Max/releases/latest/download/LibraryCleaner-unsigned.ipa)** · [Release notes](https://github.com/koptii/Library-Cleaner-Pro-Max/releases/latest) · [Installation guide](#installation)
 
-Requires **iOS 18 or later**. There’s no ready-to-install IPA yet. You’ll need a Mac with Xcode 26 or later to put the app on your iPhone.
+Requires an **iPhone running iOS 18 or later**. The download is unsigned. You’ll need a signing app to install it.
 
 ## What should I try first?
 
@@ -35,7 +35,14 @@ Requires **iOS 18 or later**. There’s no ready-to-install IPA yet. You’ll ne
 
 ## Installation
 
-The app needs full Photos access to check which items are protected. Try it with sample photos in the iPhone simulator first.
+1. [Download LibraryCleaner-unsigned.ipa](https://github.com/koptii/Library-Cleaner-Pro-Max/releases/latest/download/LibraryCleaner-unsigned.ipa).
+2. Open the file in [AltStore](https://altstore.io), [SideStore](https://sidestore.io) or [Sideloadly](https://sideloadly.io). Follow the prompts to sign and install it with your Apple Account.
+3. With a free Apple Account, refresh the app every seven days to keep using it.
+
+The app needs full Photos access to check which items are protected. Back up your library first. If you use iCloud Photos, deletions sync across your devices.
+
+<details>
+<summary>Build from source or try sample photos in the iPhone simulator</summary>
 
 1. Open Xcode 26 or newer once. Finish setup and install iOS platform support and an iPhone simulator runtime if prompted.
 2. [Download this project](https://github.com/koptii/Library-Cleaner-Pro-Max/archive/refs/heads/main.zip), unzip it and double-click **LibraryCleaner.xcodeproj**. No Terminal or XcodeGen is needed for this version.
@@ -46,6 +53,8 @@ The app needs full Photos access to check which items are protected. Try it with
 The checked-in project and XcodeGen use the same bundle identifier. Keep it unchanged between installs to retain local decisions.
 
 With a free Apple Account, you’ll need to reinstall from Xcode every seven days. The **Keep** album lives in Photos and survives a reinstall.
+
+</details>
 
 ## Common questions
 
