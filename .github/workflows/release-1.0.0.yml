@@ -1,0 +1,26 @@
+name: Publish Library Cleaner Pro Max 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.0.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'koptii/Library-Cleaner-Pro-Max' && github.event.before == '1daa400581b10693818464275e8c926fa20040e0'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish the unsigned Xcode build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          ipa=LibraryCleaner-unsigned.ipa
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/eef776c59b6e7686a88d80ff8bfc0a27e3f9d045" -H 'Accept: application/vnd.github.raw+json' > "$ipa"
+          echo "838d71f098d5e00c936c020ff22d5582304d276474a5bdd106b75ea1e1041ff4  $ipa" | sha256sum -c -
+          unzip -tq "$ipa"
+          gh release create v1.0.0 "$ipa" --repo "$GITHUB_REPOSITORY" --target 1daa400581b10693818464275e8c926fa20040e0 --title "Library Cleaner Pro Max 1.0.0" --notes 'Find duplicate photos, review screenshots and sort large videos on iPhone. Requires iOS 18 or later.
+
+          Download **LibraryCleaner-unsigned.ipa** under Assets and use AltStore, SideStore or Sideloadly to sign and install it. [Installation guide](https://github.com/koptii/Library-Cleaner-Pro-Max#installation)
+
+          **Back up your photos first.** Deletions sync across devices when iCloud Photos is enabled.'
