@@ -3,6 +3,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # Build for app and test inputs. Documentation and release-only edits skip CI.
+    paths:
+      - 'PhotoCleanup/**'
+      - 'PhotoCleanupTests/**'
+      - 'PhotoCleanupUITests/**'
+      - 'LibraryCleaner.xcodeproj/**'
+      - 'Config/**/*.xcconfig'
+      - 'project.yml'
+      - 'scripts/build-ipa.sh'
 permissions:
   contents: read
 jobs:
