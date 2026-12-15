@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="Library Cleaner Pro Max app icon">
+<img src="assets/library-cleaner-glass.png" width="64" height="64" alt="Library Cleaner Pro Max app icon">
 
 # Library Cleaner Pro Max
 
