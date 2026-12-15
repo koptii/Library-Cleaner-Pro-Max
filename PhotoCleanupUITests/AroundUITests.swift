@@ -3,7 +3,7 @@ import XCTest
 /// Needs media from `scripts/seed-simulator.sh <udid>`: each seeded month has two photos on the same day,
 /// and June 2020 has a busy day several screens tall. Leaves no photo in any album and no pending decision.
 @MainActor
-final class AroundUITests: XCTestCase {
+final class AroundUITests: SimulatorUITestCase {
     private static let albumTitle = "UI Test"
 
     private let app = XCUIApplication()
@@ -11,13 +11,10 @@ final class AroundUITests: XCTestCase {
     private var selectedTiles: XCUIElementQuery { tiles.matching(NSPredicate(format: "value == %@", "Selected")) }
     private var remaining: XCUIElement { app.staticTexts.matching(identifier: "deck.remaining").firstMatch }
 
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
-
     func testAddTwoPhotosFromTheGridToAnAlbumThenTakeThemOut() throws {
         app.launchToHome()
-        let month = try openMonthWithAnOpenSameDayPair()
+        app.buttons["mode.swipe"].tap()
+        XCTAssertTrue(remaining.waitForExistence(timeout: 10))
         let count = try XCTUnwrap(Int(remaining.label.prefix { $0.isNumber }), "No count in \(remaining.label)")
 
         selectBothAndOpenThePicker()
@@ -41,8 +38,7 @@ final class AroundUITests: XCTestCase {
         XCTAssertFalse(app.buttons["deck.done"].isEnabled, "The album add left a pending decision")
 
         // Protected photos show in no deck, so switch the album off to reach them again; launch switches it back on.
-        app.navigationBars.buttons["BackButton"].tap()
-        app.navigationBars.buttons["BackButton"].tap()
+        app.buttons["deck.options"].tap()
         app.buttons["Settings"].tap()
         let albumSwitch = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", Self.albumTitle)).firstMatch
         XCTAssertTrue(albumSwitch.waitForExistence(timeout: 10), "Settings did not list the album")
@@ -50,9 +46,6 @@ final class AroundUITests: XCTestCase {
         XCTAssertTrue(waitUntil { albumSwitch.value as? String == "0" }, "The album switch did not turn off")
         app.navigationBars.buttons["BackButton"].tap()
         app.buttons["mode.swipe"].tap()
-        let sameMonth = app.buttons.matching(identifier: "months.row").matching(NSPredicate(format: "label BEGINSWITH %@", month)).firstMatch
-        XCTAssertTrue(sameMonth.waitForExistence(timeout: 10))
-        sameMonth.tap()
         XCTAssertTrue(waitUntil { self.remaining.exists && self.remaining.label == "\(count) left" }, "Switching the album off did not bring the cards back")
 
         selectBothAndOpenThePicker()
@@ -69,11 +62,8 @@ final class AroundUITests: XCTestCase {
     func testPinchingTheCardClosedOpensTheGrid() throws {
         app.launchToHome()
         app.buttons["mode.swipe"].tap()
-        let rows = app.buttons.matching(identifier: "months.row").matching(NSPredicate(format: "isEnabled == true"))
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Swipe review showed no months; seed the simulator")
-        rows.firstMatch.tap()
         let card = app.descendants(matching: .any).matching(identifier: "deck.card").firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 10), "The month deck showed no card")
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "The timeline showed no card")
         let count = remaining.label
 
         card.pinch(withScale: 0.4, velocity: -1)
@@ -89,10 +79,10 @@ final class AroundUITests: XCTestCase {
         app.launchToHome()
         // Biggest first needs the sizes.
         XCTAssertTrue(app.staticTexts["up to, on device"].waitForExistence(timeout: 30), "Sizes were still being measured")
-        try openTheBusyMonth()
+        try openBusyDay()
 
-        // Newest first puts the last tile on top; biggest first, the busy day's middle.
-        for order in ["Newest first", "Biggest first"] {
+        // Check the oldest group and the middle of the busy day.
+        for order in ["Oldest first", "Biggest first"] {
             app.buttons["deck.sort"].tap()
             app.buttons[order].tap()
             app.buttons["deck.around"].tap()
@@ -106,14 +96,14 @@ final class AroundUITests: XCTestCase {
 
     func testDragAcrossTilesSelectsThem() throws {
         app.launchToHome()
-        try openTheBusyMonth()
+        try openBusyDay()
         app.buttons["deck.around"].tap()
         XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10), "The grid showed no tiles")
         let card = selectedTiles.firstMatch
         XCTAssertTrue(waitUntil(timeout: 5) { card.exists && card.isHittable }, "The grid did not open on the card's photo")
         let cardTop = card.frame.minY
 
-        // The card is the busy day's last photo, at the end of the grid.
+        // Scroll away from the focused photo.
         app.swipeDown()
         XCTAssertTrue(waitUntil(timeout: 5) { !card.isHittable || card.frame.minY > cardTop + 100 }, "With Select off, a swipe did not scroll the grid")
         XCTAssertEqual(pickedCount(), 1, "With Select off, a swipe changed the selection")
@@ -147,10 +137,10 @@ final class AroundUITests: XCTestCase {
 
     func testDragNearTheBottomEdgeScrollsAndKeepsSelecting() throws {
         app.launchToHome()
-        try openTheBusyMonth()
+        try openBusyDay()
         app.buttons["deck.around"].tap()
         XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10), "The grid showed no tiles")
-        // The grid opens at its end, on the busy day's last photo; leave room below to scroll into.
+        // Leave room below to scroll into.
         app.swipeDown()
         app.swipeDown()
         app.buttons["around.dragSelect"].tap()
@@ -178,15 +168,12 @@ final class AroundUITests: XCTestCase {
         XCTAssertFalse(app.buttons["deck.done"].isEnabled, "Selecting in the grid left a pending decision")
     }
 
-    /// From Home: opens the deck for June 2020, the month with the busy day.
-    private func openTheBusyMonth() throws {
+    /// The biggest generated photo is in the middle of the busy day.
+    private func openBusyDay() throws {
+        XCTAssertTrue(app.staticTexts["up to, on device"].waitForExistence(timeout: 30))
         app.buttons["mode.swipe"].tap()
-        let busyDay = try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2020, month: 6, day: 15)))
-        let rows = app.buttons.matching(identifier: "months.row")
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Swipe review showed no months; seed the simulator")
-        let row = rows.matching(NSPredicate(format: "label BEGINSWITH %@", busyDay.formatted(.dateTime.month(.wide).year()))).firstMatch
-        XCTAssertTrue(scrollUntilHittable(row), "Swipe review showed no busy month; run scripts/seed-simulator.sh <udid> 0")
-        row.tap()
+        app.buttons["deck.sort"].tap()
+        app.buttons["Biggest first"].tap()
     }
 
     /// Every selected item in the grid, read from the album button, which counts tiles scrolled out of view too.
@@ -217,38 +204,6 @@ final class AroundUITests: XCTestCase {
             "No unselected tile has two rows below it on screen"
         )
         return Array(onScreen[first...(first + 2 * columns)])
-    }
-
-    /// Scrolls the list down until `element` can be tapped; false when it never can.
-    private func scrollUntilHittable(_ element: XCUIElement) -> Bool {
-        for _ in 0..<10 {
-            if element.exists, element.isHittable { return true }
-            app.swipeUp()
-        }
-        return element.exists && element.isHittable
-    }
-
-    /// Opens the first month deck whose top card shares its day with another open photo; returns the month's title.
-    private func openMonthWithAnOpenSameDayPair() throws -> String {
-        app.buttons["mode.swipe"].tap()
-        let rows = app.buttons.matching(identifier: "months.row")
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Swipe review showed no months; seed the simulator")
-        for index in 0..<rows.count where rows.element(boundBy: index).isEnabled {
-            let row = rows.element(boundBy: index)
-            let month = String(row.label.prefix { $0 != "," })
-            row.tap()
-            XCTAssertTrue(app.buttons["deck.around"].waitForExistence(timeout: 10), "The month deck showed no Around this time button")
-            app.buttons["deck.around"].tap()
-            XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10), "The grid showed no tiles")
-            if partner().exists {
-                app.navigationBars.buttons["BackButton"].tap()
-                return month
-            }
-            app.navigationBars.buttons["BackButton"].tap()
-            app.navigationBars.buttons["BackButton"].tap()
-            XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Back did not return to the months")
-        }
-        return try XCTUnwrap(nil, "No month deck has two open photos on its top card's day; run scripts/seed-simulator.sh <udid> again")
     }
 
     /// In the grid: the first unselected tile of the selected tile's day with no decision and no protection.

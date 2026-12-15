@@ -24,6 +24,9 @@ struct FreeUpView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var cutoff: Cutoff = .three
+    @Environment(\.calendar) private var calendar
+    @State private var dateMode = FreeUpDateMode.before
+    @State private var endDate = Date.now
     @State private var customDate = Calendar.current.date(byAdding: .year, value: -1, to: .now) ?? .now
     @State private var kind: MediaFilter = .all
     @State private var order: AssetOrder = .oldestFirst
@@ -70,7 +73,7 @@ struct FreeUpView: View {
                             }
                         }
                     } else {
-                        Text(kind.emptyNote)
+                        Text(cutoff == .custom ? "No matching items for these dates." : kind.emptyNote)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -90,6 +93,12 @@ struct FreeUpView: View {
         .onAppear(perform: freeze)
         .onChange(of: cutoff) { freeze() }
         .onChange(of: customDate) { freeze() }
+        .onChange(of: dateMode) {
+            if dateMode == .between, endDate < customDate { endDate = customDate }
+            freeze()
+        }
+        .onChange(of: endDate) { freeze() }
+        .onChange(of: calendar) { freeze() }
         .onChange(of: kind) { freeze() }
         .onChange(of: order) { freeze() }
         .onChange(of: preview == nil) { _, closed in
@@ -140,13 +149,14 @@ struct FreeUpView: View {
 
     /// Rebuilds the candidate list; pending keeps show as kept tiles.
     private func freeze() {
-        let date: Date = if let months = cutoff.months {
-            Calendar.current.date(byAdding: .month, value: -months, to: .now) ?? .now
+        let dates: Range<Date>
+        if let months = cutoff.months {
+            cutoffDate = calendar.date(byAdding: .month, value: -months, to: .now) ?? .now
+            dates = Date.distantPast..<cutoffDate
         } else {
-            customDate
+            dates = dateMode.dates(from: customDate, through: endDate, calendar: calendar)
         }
-        let selection = model.freeUpSelection(before: date, kind: kind, order: order)
-        cutoffDate = date
+        let selection = model.freeUpSelection(in: dates, kind: kind, order: order)
         candidates = selection.candidates
         skippedProtected = selection.skippedProtected
         tiles = TileToggles(ids: selection.candidates.map(\.id), flipped: selection.kept)
@@ -164,20 +174,32 @@ struct FreeUpView: View {
 
     private var cutoffPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Delete everything older than")
+            Text(cutoff == .custom ? "Custom dates" : "Older than")
                 .font(.subheadline.weight(.semibold))
-            Picker("Older than", selection: $cutoff) {
+            Picker("Time period", selection: $cutoff) {
                 ForEach(Cutoff.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             if cutoff == .custom {
-                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
-                layout {
-                    Text("Before")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityHidden(true)
-                    DatePicker("Before", selection: $customDate, in: ...Date.now, displayedComponents: .date)
-                        .labelsHidden()
+                Picker("Date range", selection: $dateMode) {
+                    Text("Before").tag(FreeUpDateMode.before)
+                    Text("After").tag(FreeUpDateMode.after)
+                    Text("Between").tag(FreeUpDateMode.between)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("freeUp.dateMode")
+
+                if dateMode == .between {
+                    DatePicker("From", selection: $customDate, in: ...max(endDate, customDate), displayedComponents: .date)
+                    DatePicker("Through", selection: $endDate, in: calendar.startOfDay(for: customDate)...Date.now, displayedComponents: .date)
+                    Text("Includes both dates.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    DatePicker("Date", selection: $customDate, in: ...Date.now, displayedComponents: .date)
+                    Text("Excludes the selected day.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             } else {
                 Text("Before \(Formatting.day(cutoffDate))")

@@ -5,13 +5,13 @@
 # It only adds media; run it again when the tests have used up the seeded photos.
 # Pass 0 months to add only the busy day, which no test uses up.
 # Usage: [BUNDLE_ID_PREFIX=<prefix>] scripts/seed-simulator.sh <simulator-udid> [months] [scratch-dir]
-# BUNDLE_ID_PREFIX must match the build setting (default com.example, as in Config/Base.xcconfig).
+# BUNDLE_ID_PREFIX must match the build setting (default com.koptii, as in Config/Base.xcconfig).
 set -euo pipefail
 
 udid=${1:?usage: [BUNDLE_ID_PREFIX=<prefix>] seed-simulator.sh <simulator-udid> [months] [scratch-dir]}
 months=${2:-12}
 scratch=${3:-/tmp/photo-cleanup-seed}
-bundle_id=${BUNDLE_ID_PREFIX:-com.example}.PhotoCleanup
+bundle_id=${BUNDLE_ID_PREFIX:-com.koptii}.LibraryCleanerProMax
 script_dir=${0:A:h}
 
 xcrun simctl bootstatus "$udid" -b >/dev/null

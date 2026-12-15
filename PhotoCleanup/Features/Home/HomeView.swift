@@ -29,7 +29,13 @@ struct HomeView: View {
                     }
                     LazyVGrid(columns: tileColumns, spacing: 12) {
                         ForEach(CleanupMode.allCases) { mode in
-                            Button { router.path.append(.mode(mode)) } label: {
+                            Button {
+                                if mode == .swipe {
+                                    router.popToRoot()
+                                } else {
+                                    router.path.append(.mode(mode))
+                                }
+                            } label: {
                                 ModeTile(mode: mode)
                             }
                             .buttonStyle(.plain)

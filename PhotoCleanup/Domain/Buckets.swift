@@ -1,5 +1,24 @@
 import Foundation
 
+nonisolated enum FreeUpDateMode: Hashable {
+    case before, after, between
+
+    /// Half-open bounds keep whole local days intact, including daylight saving changes.
+    func dates(from start: Date, through end: Date, calendar: Calendar) -> Range<Date> {
+        let first = calendar.startOfDay(for: start)
+        switch self {
+        case .before:
+            return Date.distantPast..<first
+        case .after:
+            let next = calendar.dateInterval(of: .day, for: start)?.end ?? .distantFuture
+            return next..<Date.distantFuture
+        case .between:
+            let next = calendar.dateInterval(of: .day, for: end)?.end ?? first
+            return first..<max(first, next)
+        }
+    }
+}
+
 nonisolated struct FreeUpSelection: Sendable {
     /// In the requested `AssetOrder`.
     let candidates: [AssetInfo]
@@ -54,11 +73,11 @@ nonisolated enum Buckets {
         }
     }
 
-    /// Unprotected assets of the chosen kind created before the cutoff; pending keeps are listed in `kept`.
+    /// Unprotected assets of the chosen kind created within the selected dates; pending keeps are listed in `kept`.
     /// The kind decides what Free up's Delete can queue. Undated assets are never candidates, because their age is unknown.
     static func freeUpCandidates(
         _ assets: [AssetInfo],
-        before cutoff: Date,
+        in dates: Range<Date>,
         kind: MediaFilter,
         order: AssetOrder,
         protected: ProtectedSet,
@@ -69,7 +88,7 @@ nonisolated enum Buckets {
         var kept: Set<AssetID> = []
         var skipped = 0
         for asset in assets {
-            guard let date = asset.creationDate, date < cutoff, kind.includes(asset.kind) else { continue }
+            guard let date = asset.creationDate, dates.contains(date), kind.includes(asset.kind) else { continue }
             if protected.contains(asset.id) {
                 skipped += 1
                 continue

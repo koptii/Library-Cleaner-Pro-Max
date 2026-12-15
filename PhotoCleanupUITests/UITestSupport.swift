@@ -1,5 +1,17 @@
 import XCTest
 
+/// These tests reset app state and can confirm deletion in Photos.
+@MainActor
+class SimulatorUITestCase: XCTestCase {
+    override func setUp() async throws {
+        #if targetEnvironment(simulator)
+        continueAfterFailure = false
+        #else
+        throw XCTSkip("Photo library UI tests require a disposable iPhone simulator.")
+        #endif
+    }
+}
+
 extension XCUIApplication {
     /// Launches with fresh app state, taps through the photo permission prompt if it shows, and waits for Home.
     func launchToHome() {
@@ -13,6 +25,9 @@ extension XCUIApplication {
                 fullAccess.tap()
             }
         }
+        let options = buttons["deck.options"]
+        XCTAssertTrue(options.waitForExistence(timeout: 30), "Launch did not open the timeline")
+        options.tap()
         XCTAssertTrue(staticTexts["home.libraryCount"].waitForExistence(timeout: 30), "Home never showed library totals")
     }
 }

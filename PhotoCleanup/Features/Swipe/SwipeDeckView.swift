@@ -5,10 +5,8 @@ struct SwipeDeckView: View {
     @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    let source: DeckSource
-
     @State private var deck: SwipeDeck?
-    /// Nil is the order the cards were dealt in, which only the shuffle deck offers.
+    @State private var loadedRevision: Int?
     @State private var order: AssetOrder?
     @State private var open: [AssetID] = []
     /// Created with the deck and gone when it closes, so Undo never reaches decisions made elsewhere.
@@ -20,7 +18,14 @@ struct SwipeDeckView: View {
     @State private var albumTarget: AssetID?
 
     var body: some View {
-        VStack(spacing: 16) {
+        @Bindable var model = model
+        VStack(spacing: 12) {
+            Picker("Show", selection: $model.swipeFilter) {
+                ForEach(MediaFilter.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("deck.kind")
+            .onChange(of: model.swipeFilter) { refilter() }
             header(remaining: open.count)
             ZStack {
                 if open.isEmpty, deck != nil {
@@ -52,9 +57,15 @@ struct SwipeDeckView: View {
         }
         .padding()
         .background(Color.black)
-        .navigationTitle(title)
+        .navigationTitle("Timeline")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("More options", systemImage: "ellipsis.circle") {
+                    router.path.append(.library)
+                }
+                .accessibilityIdentifier("deck.options")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 // Sorts on the menu pick, not when deal() sets `order`; the closure form avoids a swift-frontend 6.3.1 crash.
                 SortMenu(selection: Binding(get: { order }, set: { sort($0) }), orders: orders, label: { $0?.label ?? "Shuffled" }, id: "deck.sort")
@@ -70,62 +81,49 @@ struct SwipeDeckView: View {
         .sensoryFeedback(.impact(weight: .heavy), trigger: trashedTick)
         .assetPreview($preview, choice: choice(for:))
         .sheet(item: $albumTarget, onDismiss: refilter) { AlbumPicker(assetIDs: [$0]) }
-        .onAppear {
-            if deck == nil { deal() }
-            refilter()
-        }
+        .onAppear(perform: refilter)
         // The card under the album picker stays until the picker closes.
         .onChange(of: model.revision) { if albumTarget == nil { refilter() } }
-        .onChange(of: open.isEmpty) { _, isEmpty in
-            // The grid can empty the deck while it is on top; Apply must not open over the grid.
-            if isEmpty, keptTick + trashedTick > 0, router.path.last == .deck(source) { router.openApply() }
-        }
     }
 
-    private var title: String {
-        switch source {
-        case .month(let group): Formatting.monthTitle(group.key)
-        case .shuffle: "Shuffle"
-        }
-    }
-
-    private var orders: [AssetOrder?] {
-        switch source {
-        case .month: [.newestFirst, .oldestFirst, .biggestFirst]
-        case .shuffle: [nil, .biggestFirst]
-        }
-    }
+    private let orders: [AssetOrder?] = [.newestFirst, .oldestFirst, .biggestFirst, nil]
 
     /// Rebuilds the open cards from the deck dealt when it opened.
     private func refilter() {
-        open = deck?.open(pending: model.pending, protected: model.protected, assetsByID: model.assetsByID) ?? []
-    }
-
-    /// A month deck opens in the order last picked in one; the shuffle deck always opens shuffled.
-    private func deal() {
-        if case .month = source { order = model.monthDeckOrder }
-        var dealt = makeDeck()
-        dealt.sort(order, assetsByID: model.assetsByID, sizes: model.sizes)
-        deck = dealt
-    }
-
-    /// The open cards of the kind picked on the month list, in the source's order.
-    private func makeDeck() -> SwipeDeck {
-        let ids: [AssetID] = switch source {
-        case .month(let group): (model.months.first { $0.id == group.id } ?? group).assetIDs
-        case .shuffle: model.assets.map(\.id).shuffled()
+        if loadedRevision != model.libraryRevision {
+            deal()
+            loadedRevision = model.libraryRevision
         }
-        return SwipeDeck(dealing: ids, filter: model.swipeFilter, assetsByID: model.assetsByID, pending: model.pending, protected: model.protected)
+        let available = deck?.open(pending: model.pending, protected: model.protected, assetsByID: model.assetsByID) ?? []
+        open = Buckets.matching(available, model.swipeFilter, assetsByID: model.assetsByID)
+    }
+
+    private func deal() {
+        order = model.timelineOrder
+        // Keep all IDs in the root timeline so clearing a decision or protection restores its card.
+        var dealt = SwipeDeck(dealing: model.assets.map(\.id), filter: .all,
+                              assetsByID: model.assetsByID, pending: PendingDecisions(), protected: ProtectedSet())
+        // PhotoKit already supplies newest-first order, including a stable order for ties.
+        if order == nil {
+            dealt.shuffle()
+        } else if order != .newestFirst {
+            dealt.sort(order, assetsByID: model.assetsByID, sizes: model.sizes)
+        }
+        deck = dealt
     }
 
     /// Reorders the dealt cards, decided ones included, so Undo still finds every card this deck swiped.
     private func sort(_ picked: AssetOrder?) {
         order = picked
-        if case .month = source, let picked { model.monthDeckOrder = picked }
+        model.timelineOrder = picked
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            deck?.sort(picked, assetsByID: model.assetsByID, sizes: model.sizes)
+            if let picked {
+                deck?.sort(picked, assetsByID: model.assetsByID, sizes: model.sizes)
+            } else {
+                deck?.shuffle()
+            }
             refilter()
         }
     }
@@ -144,10 +142,13 @@ struct SwipeDeckView: View {
             transaction.disablesAnimations = true
             withTransaction(transaction, commit)
         }
+        if open.isEmpty, router.path.isEmpty {
+            router.openApply()
+        }
     }
 
     private func openAround(_ id: AssetID) {
-        if router.path.last == .deck(source) { router.path.append(.around(id)) }
+        if router.path.isEmpty { router.path.append(.around(id)) }
     }
 
     private func choice(for asset: AssetInfo) -> PreviewChoice {
@@ -165,11 +166,6 @@ struct SwipeDeckView: View {
         HStack {
             Label("\(remaining) left", systemImage: "square.stack")
                 .accessibilityIdentifier("deck.remaining")
-            if let filter = deck?.filter, filter != .all {
-                Text("\(filter.label) only")
-                    .fontWeight(.regular)
-                    .foregroundStyle(.secondary)
-            }
             Spacer()
             Label("\(model.pendingSummary.keepCount)", systemImage: "heart.fill")
                 .foregroundStyle(.keepGreen)
@@ -192,6 +188,10 @@ struct SwipeDeckView: View {
                 withAnimation(.spring(duration: 0.3)) {
                     model.undo(&history, in: &current)
                     deck = current
+                    if let id = current.queue.first, let item = model.assetsByID[id],
+                       !model.swipeFilter.includes(item.kind) {
+                        model.swipeFilter = .all
+                    }
                     refilter()
                 }
             }
@@ -230,7 +230,7 @@ struct SwipeDeckView: View {
         ContentUnavailableView {
             Label("All done here", systemImage: "checkmark.seal.fill")
         } description: {
-            Text(deck?.filter == .videos ? "Every video in this deck has a decision." : "Every photo in this deck has a decision.")
+            Text("No items left to review with this filter.")
         } actions: {
             Button("Review and apply") { router.openApply() }
                 .buttonStyle(.borderedProminent)

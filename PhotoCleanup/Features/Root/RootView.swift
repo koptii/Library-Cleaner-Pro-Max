@@ -11,8 +11,14 @@ struct RootView: View {
         Group {
             if model.access == .full {
                 NavigationStack(path: $router.path) {
-                    HomeView()
-                        .navigationDestination(for: Route.self, destination: destination)
+                    Group {
+                        if model.hasLoaded {
+                            SwipeDeckView()
+                        } else {
+                            ProgressView("Reading your library…")
+                        }
+                    }
+                    .navigationDestination(for: Route.self, destination: destination)
                 }
             } else {
                 PermissionView()
@@ -45,11 +51,11 @@ struct RootView: View {
     @ViewBuilder
     private func destination(_ route: Route) -> some View {
         switch route {
-        case .mode(.swipe): MonthPickerView()
+        case .library: HomeView()
+        case .mode(.swipe): SwipeDeckView()
         case .mode(.freeUp): FreeUpView()
         case .mode(.screenshots): BulkSelectView(mode: .screenshots)
         case .mode(.largeVideos): BulkSelectView(mode: .largeVideos)
-        case .deck(let source): SwipeDeckView(source: source)
         case .around(let id): AroundView(center: id)
         case .apply: ApplyView()
         case .scan: ScanView()

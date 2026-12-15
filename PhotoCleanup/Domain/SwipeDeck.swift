@@ -29,6 +29,10 @@ nonisolated struct SwipeDeck: Sendable {
         queue = order?.sorted(dealt, assetsByID: assetsByID, sizes: sizes) ?? dealt
     }
 
+    mutating func shuffle() {
+        queue.shuffle()
+    }
+
     /// Moves one card to the top, so the card Undo brings back shows first whatever the sort. An ID not in the deck is ignored.
     mutating func bringToFront(_ id: AssetID) {
         guard let index = queue.firstIndex(of: id) else { return }

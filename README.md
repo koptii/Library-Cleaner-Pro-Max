@@ -12,9 +12,11 @@ An iPhone photo and video cleaner built on [Photo Cleanup](https://github.com/ka
 4. For your own iPhone, sign in under **Xcode → Settings → Accounts**. Click the blue project icon, then **Targets → LibraryCleaner → Signing & Capabilities**. Keep automatic signing on and choose your team. If the identifier is unavailable, replace it with a unique one.
 5. Connect your iPhone by cable, trust the Mac and enable **Settings → Privacy & Security → Developer Mode** on the phone if prompted. Select the phone in the Xcode toolbar and press **⌘R**.
 
-The app-only project uses the same source folder as the developer project below. Keep the same bundle identifier between installs to retain local decisions. The developer build uses a different identifier by default.
+The checked-in project and XcodeGen use the same bundle identifier. Keep it unchanged between installs to retain local decisions.
 
 ## Scan library
+
+After setup, the app opens directly on the swipe timeline. Tap the top-left **•••** button to see library totals, cleanup tools and settings. Use Back to return to swiping.
 
 Open **Scan library**, choose a mode and start a scan. No results are preselected. Tap a thumbnail for a larger preview. Select unwanted items, queue them, then review the pending bar on the home screen before applying changes.
 
@@ -29,8 +31,8 @@ The app requires **full Photos access** to check protections. Test with sample m
 
 ## Other tools
 
-- **Swipe review.** Pick a month and swipe through it. Swipe right to keep a photo and left to queue it for deletion. Pick Photos or Videos to review only that kind, and sort a deck biggest first. Tap Around this time, or pinch a card closed, to see every photo and video from 3 days either side of it, then add the ones you pick to an album, keep them or delete them at once. In that grid, tap Select, then drag across tiles to pick many.
-- **Free up space.** Delete everything older than a date you pick, except the photos you protect. Tap a photo to keep it. Pick Photos or Videos to delete only that kind, and sort the biggest first.
+- **Swipe review.** Open one continuous timeline, newest first. Swipe right to keep or left to queue a deletion. Filter by Photos or Videos, change the sort order, or shuffle. Tap Around this time or pinch a card closed to see nearby items within three days. Tap Select and drag across tiles to choose several.
+- **Free up space.** Choose an age preset or Custom. Before and After exclude the selected day. Between includes both dates. Tap items to keep them, filter by media type or sort by size, then review your choices.
 - **Large videos.** Lists your videos biggest first, so you can pick the ones to delete. You can sort them newest first instead.
 - **Screenshots.** Every screenshot starts selected, so clearing them takes a few taps. Sort them biggest first to find the large ones. Tap Select, then drag across tiles to pick many; it works in Large videos too.
 - **The Keep album.** Photos you keep go into a normal Photos album named Keep. It survives a reinstall, and you can edit it in Photos.
@@ -74,20 +76,20 @@ You need a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`b
 
 3. In `Config/Local.xcconfig`, set `DEVELOPMENT_TEAM` to your team ID and `BUNDLE_ID_PREFIX` to a prefix you own, for example `com.yourname`.
    Your team ID is the Organizational Unit of your Apple Development certificate in Keychain Access.
-   The app's bundle ID becomes `<prefix>.PhotoCleanup`.
+   The app's bundle ID becomes `<prefix>.LibraryCleanerProMax`.
    If someone else already uses that ID, the build fails with "bundle identifier not available"; pick another prefix.
-4. Run `xcodegen generate && open PhotoCleanup.xcodeproj`. In Xcode choose the PhotoCleanup scheme, your team and connected phone, then press Run. Alternatively, use the commands below.
+4. Run `xcodegen generate && open LibraryCleaner.xcodeproj`. In Xcode choose the LibraryCleaner scheme, your team and connected phone, then press Run. Alternatively, use the commands below.
 
    Connect the iPhone and turn on Developer Mode (Settings > Privacy & Security > Developer Mode).
    Then build and install, using the iPhone name shown in Settings > General > About > Name:
 
    ```sh
    xcodegen generate
-   xcodebuild build -project PhotoCleanup.xcodeproj -scheme PhotoCleanup -configuration Release \
+   xcodebuild build -project LibraryCleaner.xcodeproj -scheme LibraryCleaner -configuration Release \
      -destination 'platform=iOS,name=<iPhone name>' -derivedDataPath build/device \
      -allowProvisioningUpdates
    xcrun devicectl device install app --device '<iPhone name>' \
-     build/device/Build/Products/Release-iphoneos/PhotoCleanup.app
+     build/device/Build/Products/Release-iphoneos/LibraryCleaner.app
    ```
 
 5. The first time, open Settings > General > VPN & Device Management on the iPhone and trust your developer profile.
@@ -102,20 +104,20 @@ An iPhone with iOS 18 or later.
 
 ## Test
 
-The UI tests need photos in the simulator library.
+**Use a fresh simulator with generated media only.** UI tests reset app progress, modify albums and confirm a photo deletion.
 Seed them first, then run the unit and UI tests:
 
 ```sh
 xcodegen generate
 scripts/seed-simulator.sh <simulator-udid>
-xcodebuild test -project PhotoCleanup.xcodeproj -scheme PhotoCleanup \
+xcodebuild test -project LibraryCleaner.xcodeproj -scheme LibraryCleaner \
   -destination 'platform=iOS Simulator,id=<simulator-udid>'
 ```
 
 The seed script adds a small and a big photo to each of the last 12 months, and 72 photos on 15 June 2020, with 3 on each of the two days before.
 A simulator seeded before the busy day existed needs only that day: `scripts/seed-simulator.sh <simulator-udid> 0`.
 
-The seed script grants photo access to `com.example.PhotoCleanup`, the default bundle ID.
+The seed script grants photo access to `com.koptii.LibraryCleanerProMax`, the default bundle ID.
 If `Config/Local.xcconfig` sets another prefix, pass the same one to the script:
 
 ```sh

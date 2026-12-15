@@ -2,13 +2,9 @@ import XCTest
 
 /// Needs seeded media: run `scripts/seed-simulator.sh <udid>` first.
 @MainActor
-final class SwipeAndApplyUITests: XCTestCase {
+final class SwipeAndApplyUITests: SimulatorUITestCase {
     private let app = XCUIApplication()
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
 
     func testSwipeOneEachWayThenApplyDeletesOneAndKeepsOne() throws {
         app.launchToHome()
@@ -20,7 +16,6 @@ final class SwipeAndApplyUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(libraryBefore, 2, "Seed the simulator with scripts/seed-simulator.sh")
 
         app.buttons["mode.swipe"].tap()
-        app.buttons["deck.shuffle"].tap()
 
         let card = app.descendants(matching: .any).matching(identifier: "deck.card").firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10))
@@ -45,6 +40,7 @@ final class SwipeAndApplyUITests: XCTestCase {
         XCTAssertTrue(result.label.hasPrefix("Deleted 1 item,"), "Unexpected result: \(result.label)")
 
         app.buttons["apply.home"].tap()
+        app.buttons["deck.options"].tap()
         XCTAssertTrue(waitUntil { (try? self.number(libraryCount)) == libraryBefore - 1 }, "Library did not shrink by one")
         XCTAssertTrue(waitUntil { (try? self.number(keepCount)) == keepBefore + 1 }, "Keep album did not gain the kept photo")
     }
@@ -77,6 +73,7 @@ final class SwipeAndApplyUITests: XCTestCase {
         XCTAssertTrue(deleteSection.label.contains("Delete (0)"), "Unexpected section: \(deleteSection.label)")
 
         app.buttons["apply.home"].tap()
+        app.buttons["deck.options"].tap()
         expectPending("1 to keep, 0 to delete")
         XCTAssertTrue(waitUntil { (try? self.number(libraryCount)) == libraryBefore }, "Library changed")
     }
@@ -126,6 +123,7 @@ final class SwipeAndApplyUITests: XCTestCase {
         XCTAssertTrue(waitUntil { tile.value as? String == "Taken back" }, "Take back all did not clear the tile")
 
         app.buttons["apply.home"].tap()
+        app.buttons["deck.options"].tap()
         XCTAssertTrue(waitUntil { (try? self.number(libraryCount)) == libraryBefore }, "Library changed")
         XCTAssertFalse(app.buttons["home.pendingBar"].exists, "Take back all left pending decisions")
     }
@@ -139,13 +137,13 @@ final class SwipeAndApplyUITests: XCTestCase {
     /// Leaves Apply, checks pending decisions, and opens Apply again, which rebuilds its tiles from them.
     private func reopenApply(expectingPending summary: String) {
         app.buttons["apply.home"].tap()
+        app.buttons["deck.options"].tap()
         expectPending(summary)
         app.buttons["home.pendingBar"].tap()
     }
 
     private func queueOneDeleteAndOpenApply() {
         app.buttons["mode.swipe"].tap()
-        app.buttons["deck.shuffle"].tap()
         let card = app.descendants(matching: .any).matching(identifier: "deck.card").firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         card.swipeLeft()

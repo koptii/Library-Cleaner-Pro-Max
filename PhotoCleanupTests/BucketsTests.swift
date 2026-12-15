@@ -5,6 +5,21 @@ import Testing
 struct FreeUpCandidatesTests {
     let cutoff = Fixtures.date(2025, 6, 1)
 
+    @Test func customDatesRespectWholeDays() throws {
+        let calendar = Calendar.current
+        let first = calendar.startOfDay(for: cutoff)
+        let next = try #require(calendar.dateInterval(of: .day, for: first)?.end)
+        let last = try #require(calendar.dateInterval(of: .day, for: next)?.end)
+        let midday = first.addingTimeInterval(36000)
+        let before = FreeUpDateMode.before.dates(from: midday, through: next, calendar: calendar)
+        let after = FreeUpDateMode.after.dates(from: midday, through: next, calendar: calendar)
+        let between = FreeUpDateMode.between.dates(from: midday, through: next, calendar: calendar)
+        #expect(before.upperBound == first)
+        #expect(after.lowerBound == next)
+        #expect(between == first..<last)
+        #expect(FreeUpDateMode.between.dates(from: midday, through: first, calendar: calendar) == first..<next)
+    }
+
     private func select(
         _ assets: [AssetInfo],
         kind: MediaFilter = .all,
@@ -13,7 +28,7 @@ struct FreeUpCandidatesTests {
         pending: PendingDecisions = PendingDecisions(),
         sizes: SizeCache = SizeCache()
     ) -> FreeUpSelection {
-        Buckets.freeUpCandidates(assets, before: cutoff, kind: kind, order: order, protected: protected, pending: pending, sizes: sizes)
+        Buckets.freeUpCandidates(assets, in: Date.distantPast..<cutoff, kind: kind, order: order, protected: protected, pending: pending, sizes: sizes)
     }
 
     @Test func includesOnlyAssetsBeforeTheCutoffOldestFirst() {

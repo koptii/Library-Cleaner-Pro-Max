@@ -5,12 +5,8 @@ import XCTest
 /// XCUITest pinches only about the element's centre, and its pinch near scale 1 crashes the runner,
 /// so the tests pinch by 2 and by 0.3 only.
 @MainActor
-final class ZoomUITests: XCTestCase {
+final class ZoomUITests: SimulatorUITestCase {
     private let app = XCUIApplication()
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
 
     func testPinchZoomsAndPinchingBackReturnsToFitThenASwipePages() throws {
         let fit = try openViewer()

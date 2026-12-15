@@ -2,14 +2,10 @@ import XCTest
 
 /// Needs seeded media: run `scripts/seed-simulator.sh <udid>` first. Leaves no photo in any album.
 @MainActor
-final class AlbumUITests: XCTestCase {
+final class AlbumUITests: SimulatorUITestCase {
     private static let albumTitle = "UI Test"
 
     private let app = XCUIApplication()
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
 
     func testAddToAnAlbumFromTheViewerThenTakeItOut() throws {
         app.launchToHome()
@@ -73,7 +69,6 @@ final class AlbumUITests: XCTestCase {
     func testDeckAlbumButtonOpensAndClosesThePicker() throws {
         app.launchToHome()
         app.buttons["mode.swipe"].tap()
-        app.buttons["deck.shuffle"].tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "deck.card").firstMatch.waitForExistence(timeout: 10))
 
         app.buttons["deck.album"].tap()

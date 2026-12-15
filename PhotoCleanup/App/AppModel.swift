@@ -48,8 +48,8 @@ final class AppModel {
     var swipeFilter = MediaFilter.all {
         didSet { recomputeMonthRows() }
     }
-    /// The order a month deck opens in: the last one picked in a month deck, kept until the app quits.
-    var monthDeckOrder = AssetOrder.newestFirst
+    /// Nil selects shuffled order for this session.
+    var timelineOrder: AssetOrder? = .newestFirst
 
     // Derived from the snapshot, decisions, protection and sizes. Rebuilt only when one of those changes,
     // so view bodies read them instead of scanning the library.
@@ -63,6 +63,7 @@ final class AppModel {
     private(set) var pendingSummary = PendingSummary()
     /// Bumps whenever the library, decisions or protection change; screens that keep their own list watch it.
     private(set) var revision = 0
+    private(set) var libraryRevision = 0
 
     private var isObserving = false
     private var refreshTask: Task<Void, Never>?
@@ -152,6 +153,7 @@ final class AppModel {
 
     private func install(_ snapshot: LibrarySnapshot) {
         self.snapshot = snapshot
+        libraryRevision += 1
         protected = snapshot.disabledAlbumIDs == disabledAlbumIDs
             ? snapshot.protected
             : ProtectedSet(sources: snapshot.sources, disabledAlbumIDs: disabledAlbumIDs)
@@ -279,8 +281,8 @@ final class AppModel {
         pending.set(.keep, for: Buckets.unprotected(ids, protected: protected))
     }
 
-    func freeUpSelection(before cutoff: Date, kind: MediaFilter, order: AssetOrder) -> FreeUpSelection {
-        Buckets.freeUpCandidates(assets, before: cutoff, kind: kind, order: order, protected: protected, pending: pending, sizes: sizes)
+    func freeUpSelection(in dates: Range<Date>, kind: MediaFilter, order: AssetOrder) -> FreeUpSelection {
+        Buckets.freeUpCandidates(assets, in: dates, kind: kind, order: order, protected: protected, pending: pending, sizes: sizes)
     }
 
     /// Free up's Delete, as one change: tiles the user kept become pending keeps, the rest pending trash.

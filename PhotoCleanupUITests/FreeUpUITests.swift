@@ -3,12 +3,8 @@ import XCTest
 /// Needs seeded photos and no videos older than three months: run `scripts/seed-simulator.sh <udid>` first.
 /// Leaves no pending decision behind.
 @MainActor
-final class FreeUpUITests: XCTestCase {
+final class FreeUpUITests: SimulatorUITestCase {
     private let app = XCUIApplication()
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
 
     func testVideosFilterShowsNothingToDeleteAndAllBringsPhotosBack() throws {
         let tiles = openFreeUp()

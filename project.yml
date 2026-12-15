@@ -1,4 +1,4 @@
-name: PhotoCleanup
+name: LibraryCleaner
 options:
   deploymentTarget:
     iOS: "18.0"
@@ -16,15 +16,16 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     CODE_SIGN_STYLE: Automatic
 targets:
-  PhotoCleanup:
+  LibraryCleaner:
     type: application
     platform: iOS
     sources:
       - PhotoCleanup
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).PhotoCleanup
-        PRODUCT_NAME: PhotoCleanup
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).LibraryCleanerProMax
+        PRODUCT_NAME: LibraryCleaner
+        PRODUCT_MODULE_NAME: PhotoCleanup
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -38,6 +39,8 @@ targets:
         INFOPLIST_KEY_UIRequiresFullScreen: YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # KeepGreen.swift provides the SwiftUI color accessor.
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   PhotoCleanupTests:
     type: bundle.unit-test
@@ -45,10 +48,10 @@ targets:
     sources:
       - PhotoCleanupTests
     dependencies:
-      - target: PhotoCleanup
+      - target: LibraryCleaner
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).PhotoCleanupTests
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).LibraryCleanerProMaxTests
         GENERATE_INFOPLIST_FILE: YES
   PhotoCleanupUITests:
     type: bundle.ui-testing
@@ -56,18 +59,18 @@ targets:
     sources:
       - PhotoCleanupUITests
     dependencies:
-      - target: PhotoCleanup
+      - target: LibraryCleaner
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).PhotoCleanupUITests
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).LibraryCleanerProMaxUITests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: PhotoCleanup
+        TEST_TARGET_NAME: LibraryCleaner
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
 schemes:
-  PhotoCleanup:
+  LibraryCleaner:
     build:
       targets:
-        PhotoCleanup: all
+        LibraryCleaner: all
     run:
       config: Debug
     test:

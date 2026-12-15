@@ -1,18 +1,14 @@
 import XCTest
 
-/// Needs media from `scripts/seed-simulator.sh <udid>`: each seeded month has a small photo on top of a bigger one.
-/// SwipeAndApplyUITests uses up two random items per run, so the deck tests look for a month that still has such a pair.
+/// Requires the generated photo library, with a large photo on the busy day.
+
 /// Leaves no pending decision behind.
 @MainActor
-final class SwipeReviewUITests: XCTestCase {
+final class SwipeReviewUITests: SimulatorUITestCase {
     private let app = XCUIApplication()
 
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
-
     func testBiggestFirstPutsTheBiggestCardOnTop() throws {
-        let deck = try openMonthWithABiggerCardBehindTheTop()
+        let deck = try openTimeline()
         let newestFirstTop = deck.top.label
         let count = deck.remaining.label
 
@@ -29,7 +25,7 @@ final class SwipeReviewUITests: XCTestCase {
     }
 
     func testUndoAfterASortBringsTheCardBack() throws {
-        let deck = try openMonthWithABiggerCardBehindTheTop()
+        let deck = try openTimeline()
         let swiped = deck.top.label
         let count = deck.remaining.label
 
@@ -44,20 +40,20 @@ final class SwipeReviewUITests: XCTestCase {
         leaveExpectingNoPendingDecisions()
     }
 
-    func testVideosFilterChangesTheMonthCountsButNotHomes() throws {
+    func testVideosFilterChangesTimelineButNotHome() throws {
         app.launchToHome()
         let swipeTile = app.buttons["mode.swipe"]
         let homeSummary = swipeTile.label
         swipeTile.tap()
-        let rows = app.buttons.matching(identifier: "months.row")
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Swipe review showed no months; seed the simulator")
-        let allLabels = rows.allElementsBoundByIndex.map(\.label)
-        let kind = app.segmentedControls["months.kind"]
+        let remaining = app.staticTexts["deck.remaining"]
+        XCTAssertTrue(remaining.waitForExistence(timeout: 10))
+        let allCount = remaining.label
+        let kind = app.segmentedControls["deck.kind"]
 
         kind.buttons["Videos"].tap()
-        XCTAssertTrue(waitUntil { rows.allElementsBoundByIndex.map(\.label) != allLabels }, "Videos did not change the month counts")
+        XCTAssertTrue(waitUntil { remaining.label != allCount })
 
-        app.navigationBars.buttons["BackButton"].tap()
+        app.buttons["deck.options"].tap()
         XCTAssertTrue(waitUntil { swipeTile.exists && swipeTile.label == homeSummary }, "Home's count followed the filter: \(swipeTile.label)")
         XCTAssertFalse(app.buttons["home.pendingBar"].exists, "The filter left a pending decision")
 
@@ -65,30 +61,19 @@ final class SwipeReviewUITests: XCTestCase {
         XCTAssertTrue(kind.buttons["Videos"].waitForExistence(timeout: 10))
         XCTAssertTrue(kind.buttons["Videos"].isSelected, "Swipe review forgot the filter")
         kind.buttons["All"].tap()
-        XCTAssertTrue(waitUntil { rows.allElementsBoundByIndex.map(\.label) == allLabels }, "All did not bring the counts back")
+        XCTAssertTrue(waitUntil { remaining.label == allCount })
     }
 
-    /// Opens the first month whose top card is not its biggest, once sizes are measured, so a size sort has to move a card.
-    private func openMonthWithABiggerCardBehindTheTop() throws -> (top: XCUIElement, remaining: XCUIElement) {
+    private func openTimeline() throws -> (top: XCUIElement, remaining: XCUIElement) {
         app.launchToHome()
         XCTAssertTrue(app.staticTexts["up to, on device"].waitForExistence(timeout: 30), "Sizes were still being measured")
         app.buttons["mode.swipe"].tap()
-        let rows = app.buttons.matching(identifier: "months.row")
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Swipe review showed no months; seed the simulator")
 
         let top = app.descendants(matching: .any).matching(identifier: "deck.card").firstMatch
         let remaining = app.staticTexts.matching(identifier: "deck.remaining").firstMatch
-        for index in 0..<rows.count where rows.element(boundBy: index).isEnabled {
-            rows.element(boundBy: index).tap()
-            XCTAssertTrue(top.waitForExistence(timeout: 10), "The month deck showed no card")
-            XCTAssertTrue(waitUntil { size(in: top.label) != nil }, "The top card showed no size: \(top.label)")
-            let topBytes = try bytes(in: top.label)
-            let behind = try app.descendants(matching: .any).matching(identifier: "deck.card.behind").allElementsBoundByIndex.map { try bytes(in: $0.label) }
-            if behind.contains(where: { $0 > topBytes }) { return (top, remaining) }
-            app.navigationBars.buttons["BackButton"].tap()
-            XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Back did not return to the months")
-        }
-        return try XCTUnwrap(nil, "No month has a card bigger than its top one; run scripts/seed-simulator.sh <udid> again")
+        XCTAssertTrue(top.waitForExistence(timeout: 10))
+        XCTAssertTrue(waitUntil { size(in: top.label) != nil })
+        return (top, remaining)
     }
 
     private func sort(_ order: String) {
@@ -97,8 +82,7 @@ final class SwipeReviewUITests: XCTestCase {
     }
 
     private func leaveExpectingNoPendingDecisions() {
-        app.navigationBars.buttons["BackButton"].tap()
-        app.navigationBars.buttons["BackButton"].tap()
+        app.buttons["deck.options"].tap()
         XCTAssertTrue(app.staticTexts["home.libraryCount"].waitForExistence(timeout: 10), "Back did not return to Home")
         XCTAssertFalse(app.buttons["home.pendingBar"].exists, "The deck left a pending decision")
     }

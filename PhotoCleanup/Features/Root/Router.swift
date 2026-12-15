@@ -1,13 +1,8 @@
 import Observation
 
-enum DeckSource: Hashable {
-    case month(MonthGroup)
-    case shuffle
-}
-
 enum Route: Hashable {
+    case library
     case mode(CleanupMode)
-    case deck(DeckSource)
     case around(AssetID)
     case apply
     case scan
