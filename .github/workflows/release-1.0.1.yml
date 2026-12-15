@@ -1,0 +1,24 @@
+name: Publish Library Cleaner Pro Max 1.0.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.1.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'koptii/Library-Cleaner-Pro-Max' && github.event.before == '3a2081827b434e127829f633bdd50517246cc521'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish the unsigned Xcode build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          ipa=LibraryCleaner-unsigned.ipa
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/b0e4775cd4edc0baa9fff0e30424bd069826417c" -H 'Accept: application/vnd.github.raw+json' > "$ipa"
+          echo "36fd3745500c1dc0f324cf2c19536745278fb37112b8475f4758866a9eeb015a  $ipa" | sha256sum -c -
+          unzip -tq "$ipa"
+          gh release create v1.0.1 "$ipa" --repo "$GITHUB_REPOSITORY" --target 2ad7017e1e58119fb7da0f9ce515ae8a337a555c --title "Library Cleaner Pro Max 1.0.1" --latest --notes 'The new cyan photo icon replaces the blue PC badge on your Home Screen. App features are unchanged.
+
+          Download **LibraryCleaner-unsigned.ipa** and sign it with the same Apple Account and app identifier to update your existing installation. Requires iOS 18 or later. [Installation guide](https://github.com/koptii/Library-Cleaner-Pro-Max#installation)'
