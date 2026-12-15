@@ -2,9 +2,40 @@
 
 # Library Cleaner Pro Max
 
-An iPhone photo and video cleaner built on [Photo Cleanup](https://github.com/kankunnawat/photo-cleanup). The interface uses OLED black, Liquid Glass on iOS 26+ and translucent materials on iOS 18–25.
+Find duplicate photos, sort through screenshots and see which videos take up the most space on your iPhone. You choose what to keep and review every deletion.
 
-## First time in Xcode
+**[Download the Xcode project (.zip)](https://github.com/koptii/Library-Cleaner-Pro-Max/archive/refs/heads/main.zip)** · [Installation guide](#installation)
+
+Requires **iOS 18 or later**. There’s no ready-to-install IPA yet. You’ll need a Mac with Xcode 26 or later to put the app on your iPhone.
+
+## What should I try first?
+
+| What you want to do | Where to start |
+| --- | --- |
+| Sort through recent photos one by one | Swipe right to keep or left to mark for deletion. |
+| Find repeated shots | Tap **••• → Scan library → Duplicates** for identical files or **Similar** for photos taken close together. |
+| Make room quickly | Open **••• → Large videos** to see the biggest files first. |
+| Review old screenshots | Choose **Scan library → Old screenshots** and pick an age limit. |
+| Review a date range | Open **Free up space** and choose **Custom**. |
+
+## Before you delete anything
+
+**Back up your photos first.** If you use iCloud Photos, deleting a photo here also removes it from iCloud and your other synced devices.
+
+- Swiping left puts an item in a queue. You can change your mind before you confirm.
+- The app protects Favorites, hidden photos, the **Keep** album and protected albums. Albums you create are protected by default. Check **Settings** before switching protection off.
+- **Scan library** starts with nothing selected. The separate **Screenshots** tool starts with **every eligible screenshot selected**. Check the selection carefully.
+- Deleted items normally stay in **Photos → Utilities → Recently Deleted** for 30 days. You can recover them there before they’re permanently removed.
+
+## How do I review a batch?
+
+1. Start with a few photos. Tap the photo on the main screen or press and hold a thumbnail to see it full size. Pinch to zoom.
+2. Select the items you want to remove. When reviewing a group of similar photos, leave at least one copy. Check details like captions, dates and albums before choosing.
+3. Tap the pending bar on the home screen. Review the list, tap the delete button and confirm in iOS only when you’re sure.
+
+## Installation
+
+The app needs full Photos access to check which items are protected. Try it with sample photos in the iPhone simulator first.
 
 1. Open Xcode 26 or newer once. Finish setup and install iOS platform support and an iPhone simulator runtime if prompted.
 2. [Download this project](https://github.com/koptii/Library-Cleaner-Pro-Max/archive/refs/heads/main.zip), unzip it and double-click **LibraryCleaner.xcodeproj**. No Terminal or XcodeGen is needed for this version.
@@ -14,49 +45,29 @@ An iPhone photo and video cleaner built on [Photo Cleanup](https://github.com/ka
 
 The checked-in project and XcodeGen use the same bundle identifier. Keep it unchanged between installs to retain local decisions.
 
-## Scan library
+With a free Apple Account, you’ll need to reinstall from Xcode every seven days. The **Keep** album lives in Photos and survives a reinstall.
 
-After setup, the app opens directly on the swipe timeline. Tap the top-left **•••** button to see library totals, cleanup tools and settings. Use Back to return to swiping.
+## Common questions
 
-Open **Scan library**, choose a mode and start a scan. No results are preselected. Tap a thumbnail for a larger preview. Select unwanted items, queue them, then review the pending bar on the home screen before applying changes.
+### Why did a scan miss some photos?
 
-- **Duplicates** compares SHA-256 digests of single-resource photos and videos with matching dimensions. Paired Live Photos and multi-resource edits are excluded. Identical file contents can have different album memberships, dates or captions.
-- **Similar** compares adjacent photo thumbnails within five minutes of a group’s first shot using Apple Vision. It can miss matches and group distinct moments.
-- **Old screenshots** offers a saved 30–365 day cutoff for manual review. Tap the storage summary below the cleanup modes for a dated history of completed deletions.
-- **Low detail** flags low edge contrast. It cannot reliably distinguish blur from intentional softness.
+Scans skip protected items, items you’ve already reviewed and originals available only in iCloud. **Duplicates** compares file contents and skips paired Live Photos and some edited files. **Similar** looks for nearby shots taken within five minutes. **Low detail** can flag intentionally soft photos, so check the preview.
 
-Only undecided, unprotected items are scanned. The scanner requests local resources only. Previewing a result can still fetch media from iCloud. Stop takes effect after the current item. At least one available item must remain in each match group when queuing. Always review the final selection, especially after changing albums or using other cleanup modes.
+### Where do my photos go?
 
-The app requires **full Photos access** to check protections. Test with sample media on a simulator or spare device first.
+The app analyzes photos on your phone. It has no account system or analytics. When you preview, play or share an item, iOS may download the original from iCloud. You can share an item yourself using the iPhone share menu.
 
-## Other tools
+<details>
+<summary>More ways to sort and review photos</summary>
 
-- **Swipe review.** Open one continuous timeline, newest first. Swipe right to keep or left to queue a deletion. Filter by Photos or Videos, change the sort order, or shuffle. Tap Around this time or pinch a card closed to see nearby items within three days. Tap Select and drag across tiles to choose several.
-- **Free up space.** Choose an age preset or Custom. Before and After exclude the selected day. Between includes both dates. Tap items to keep them, filter by media type or sort by size, then review your choices.
-- **Large videos.** Lists your videos biggest first, so you can pick the ones to delete. You can sort them newest first instead.
-- **Screenshots.** Every screenshot starts selected, so clearing them takes a few taps. Sort them biggest first to find the large ones. Tap Select, then drag across tiles to pick many; it works in Large videos too.
-- **The Keep album.** Photos you keep go into a normal Photos album named Keep. It survives a reinstall, and you can edit it in Photos.
-- **Albums and sharing.** Add the photo on screen to any album, or a new one, and share it through the iOS share sheet.
-- **Protected albums.** Every album you made is protected by default. Switch one off in Settings to let its photos come up for deletion.
+Filter the timeline by photos or videos, change the order or shuffle. Tap **Around this time** or pinch a card closed to see nearby items within three days. Tap **Select** and drag across thumbnails to choose several.
 
-The app deletes nothing until you tap the delete button on the review screen.
-To see a photo full screen, or play a video, before you decide, touch and hold it in a grid or tap the card in the swipe deck.
-Pinch or double-tap a photo there to zoom in and check its detail.
+In **Free up space**, **Before** and **After** exclude the selected day. **Between** includes both dates. In **Scan library**, tap the storage summary to see past cleanups.
 
-## Privacy
+</details>
 
-The app has no network code, no analytics and no accounts.
-Your photos leave the phone only when you tap Share.
-If iCloud Photos keeps only a small copy of a photo on the phone, iOS may download the full version from your iCloud library when the app shows it, plays it or shares it.
-
-## Before you delete anything
-
-- **Back up first.** The app cannot see your backup, so make sure it is complete before you delete.
-- **iOS confirms every delete.** Every delete goes through iOS, which asks you to confirm it.
-- **Deleted items go to Recently Deleted.** They stay there for 30 days and still use space until you empty it (in Photos, under Utilities > Recently Deleted).
-- **Some photos are never deleted.** Favorites, hidden photos, the Keep album and protected albums never come up for deletion.
-- **Delete in batches.** Delete a few thousand items at a time at most. In Free up space, start with an older cutoff and move it forward in steps.
-- **iCloud Photos deletes everywhere.** If iCloud Photos is on, a delete here also deletes the photo from iCloud and your other devices.
+<details>
+<summary>Developer guide, unsigned IPA builds and tests</summary>
 
 ## Build an unsigned IPA
 
@@ -98,10 +109,6 @@ A free Apple ID profile expires after 7 days.
 Build and install again when the app stops opening.
 Installing over the old copy with the same `BUNDLE_ID_PREFIX` keeps its pending decisions, and the Keep album lives in Photos, so nothing is lost.
 
-## Requirements
-
-An iPhone with iOS 18 or later.
-
 ## Test
 
 **Use a fresh simulator with generated media only.** UI tests reset app progress, modify albums and confirm a photo deletion.
@@ -129,7 +136,11 @@ The UI test accepts the photo access prompt if it appears.
 
 The design notes are in `docs/specs/`, and the build plans are in `docs/plans/`.
 
-## License
+</details>
+
+## Credits and license
+
+Library Cleaner Pro Max is based on [Photo Cleanup by kankunnawat](https://github.com/kankunnawat/photo-cleanup).
 
 Copyright (C) 2026 kankunnawat
 
