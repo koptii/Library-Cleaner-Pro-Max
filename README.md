@@ -36,13 +36,17 @@ Requires an **iPhone running iOS 18 or later**. The download is unsigned. You’
 ## Installation
 
 1. [Download LibraryCleaner-unsigned.ipa](https://github.com/koptii/Library-Cleaner-Pro-Max/releases/latest/download/LibraryCleaner-unsigned.ipa).
-2. In [Sign Pro Max](https://github.com/koptii/Sign-Pro-Max#install-sign-pro-max), select **Choose IPA** and open the downloaded file.
-3. Add your signing certificate (.p12) and a provisioning profile (.mobileprovision) that covers the app and your device.
-4. Select **Sign IPA**, save the signed copy and open it in a compatible installer.
+2. **[Sign online with Sign Pro Max Web](https://koptii-pro-max-apps.silveryrobin32.chatgpt.site/sign.html)** and choose the downloaded IPA.
+3. Select your .p12 certificate and a .mobileprovision profile for your device. Enter the certificate password.
+4. Tap **Sign IPA**, save the signed copy and install it with a compatible installer such as Apple Configurator on a Mac.
+
+Need signing files? See [Certificate Providers](https://koptii-pro-max-apps.silveryrobin32.chatgpt.site/#certificates) for Apple’s official option and clearly labeled unofficial services. Certificates can expire or be revoked. You may need to sign the app again.
+
+**Developer Mode missing?** Install the development-signed app first. Follow the [first-time setup guide](https://koptii-pro-max-apps.silveryrobin32.chatgpt.site/#developer-mode) to find the switch, restart and confirm.
 
 The app needs full Photos access to check which items are protected. Back up your library first. If you use iCloud Photos, deletions sync across your devices.
 
-If you don’t have Sign Pro Max, you can run the app from Xcode on a Mac using the instructions below.
+Prefer an app? [Sign Pro Max](https://github.com/koptii/Sign-Pro-Max#install-sign-pro-max) also runs on Mac, iPhone and iPad. You can also build from source with Xcode on a Mac.
 
 <details>
 <summary>Build from source or try sample photos in the iPhone simulator</summary>
