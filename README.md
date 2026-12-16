@@ -6,7 +6,7 @@ Find duplicate photos, sort through screenshots and see which videos take up the
 
 **[Download the latest IPA](https://github.com/koptii/Library-Cleaner-Pro-Max/releases/latest/download/LibraryCleaner-unsigned.ipa)** · [Release notes](https://github.com/koptii/Library-Cleaner-Pro-Max/releases/latest) · [Installation guide](#installation)
 
-Requires an **iPhone running iOS 18 or later**. The download is unsigned. You’ll need a signing app to install it.
+Requires an **iPhone running iOS 18 or later**. The download is unsigned. You’ll need to sign the IPA before installing it.
 
 ## What should I try first?
 
@@ -36,10 +36,13 @@ Requires an **iPhone running iOS 18 or later**. The download is unsigned. You’
 ## Installation
 
 1. [Download LibraryCleaner-unsigned.ipa](https://github.com/koptii/Library-Cleaner-Pro-Max/releases/latest/download/LibraryCleaner-unsigned.ipa).
-2. Open the file in [AltStore](https://altstore.io), [SideStore](https://sidestore.io) or [Sideloadly](https://sideloadly.io). Follow the prompts to sign and install it with your Apple Account.
-3. With a free Apple Account, refresh the app every seven days to keep using it.
+2. In [Sign Pro Max](https://github.com/koptii/Sign-Pro-Max#install-sign-pro-max), select **Choose IPA** and open the downloaded file.
+3. Add your signing certificate (.p12) and a provisioning profile (.mobileprovision) that covers the app and your device.
+4. Select **Sign IPA**, save the signed copy and open it in a compatible installer.
 
 The app needs full Photos access to check which items are protected. Back up your library first. If you use iCloud Photos, deletions sync across your devices.
+
+If you don’t have Sign Pro Max, you can run the app from Xcode on a Mac using the instructions below.
 
 <details>
 <summary>Build from source or try sample photos in the iPhone simulator</summary>
